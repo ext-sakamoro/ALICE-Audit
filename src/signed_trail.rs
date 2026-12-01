@@ -486,8 +486,8 @@ mod tests {
 
     #[test]
     fn signed_event_verifies_and_wrong_key_rejects() {
-        let signer = KeyPair::from_seed([1u8; 32]);
-        let other = KeyPair::from_seed([2u8; 32]);
+        let signer = KeyPair::from_seed(&[1u8; 32]);
+        let other = KeyPair::from_seed(&[2u8; 32]);
         let mut trail = SignedAuditTrail::new();
         trail.append_at(
             Severity::Critical,
@@ -508,7 +508,7 @@ mod tests {
 
     #[test]
     fn merkle_root_matches_manual_build() {
-        let signer = KeyPair::from_seed([9u8; 32]);
+        let signer = KeyPair::from_seed(&[9u8; 32]);
         let mut trail = SignedAuditTrail::new();
         for i in 0..4 {
             trail.append_at(
@@ -554,7 +554,7 @@ mod tests {
 
     #[test]
     fn metadata_key_order_is_deterministic() {
-        let signer = KeyPair::from_seed([5u8; 32]);
+        let signer = KeyPair::from_seed(&[5u8; 32]);
         let mut trail_a = SignedAuditTrail::new();
         let mut trail_b = SignedAuditTrail::new();
 
@@ -610,7 +610,7 @@ mod tests {
 
     #[test]
     fn export_vc_produces_verifiable_credential() {
-        let issuer = KeyPair::from_seed([2u8; 32]);
+        let issuer = KeyPair::from_seed(&[2u8; 32]);
         let mut trail = SignedAuditTrail::new();
         trail.append_at(
             Severity::Info,
@@ -633,7 +633,7 @@ mod tests {
 
     #[test]
     fn export_vc_out_of_range_index_is_an_error() {
-        let issuer = KeyPair::from_seed([3u8; 32]);
+        let issuer = KeyPair::from_seed(&[3u8; 32]);
         let trail = SignedAuditTrail::new();
         assert_eq!(
             trail
@@ -660,7 +660,7 @@ mod tests {
 
     #[test]
     fn export_vc_names_the_index_and_the_length() {
-        let issuer = KeyPair::from_seed([3u8; 32]);
+        let issuer = KeyPair::from_seed(&[3u8; 32]);
         assert_eq!(
             trail_at(1_720_000_000)
                 .export_vc(5, "urn:x", "did:example:issuer", &issuer)
@@ -673,7 +673,7 @@ mod tests {
     /// not a missing event and not a credential with a wrong date
     #[test]
     fn export_vc_refuses_an_event_time_past_9999() {
-        let issuer = KeyPair::from_seed([3u8; 32]);
+        let issuer = KeyPair::from_seed(&[3u8; 32]);
         let past = MAX_ISSUANCE_UNIX_SECONDS + 1;
         assert_eq!(
             trail_at(past)
@@ -689,7 +689,7 @@ mod tests {
     /// time, never wrapped or cut to an earlier one
     #[test]
     fn export_vc_refuses_a_time_whose_seconds_do_not_fit_u64() {
-        let issuer = KeyPair::from_seed([3u8; 32]);
+        let issuer = KeyPair::from_seed(&[3u8; 32]);
         let mut trail = trail_at(1_720_000_000);
         trail.events[0].timestamp_unix_ns = u128::MAX;
         assert_eq!(
@@ -704,7 +704,7 @@ mod tests {
 
     #[test]
     fn export_vc_accepts_the_last_second_of_9999() {
-        let issuer = KeyPair::from_seed([3u8; 32]);
+        let issuer = KeyPair::from_seed(&[3u8; 32]);
         let vc = trail_at(MAX_ISSUANCE_UNIX_SECONDS)
             .export_vc(0, "urn:x", "did:example:issuer", &issuer)
             .expect("in range");
@@ -734,7 +734,7 @@ mod tests {
 
     #[test]
     fn mismatched_signer_only_rejects() {
-        let signer = KeyPair::from_seed([1u8; 32]);
+        let signer = KeyPair::from_seed(&[1u8; 32]);
         let mut trail = SignedAuditTrail::new();
         trail.append_at(
             Severity::Info,
